@@ -137,6 +137,24 @@ AcpiDsBuildInternalPackageObj (
         ModuleLevelCode = TRUE;
     }
 
+    /* First arg is element count. Second arg begins the initializer list */
+
+    Arg = Op->Common.Value.Arg;
+    Arg = Arg->Common.Next;
+
+    /*
+     * Check the element count before anything is allocated. The elements
+     * that were already built for the initializer list are deleted on exit.
+     */
+    if (ElementCount > ACPI_MAX_PACKAGE_ELEMENTS)
+    {
+        ACPI_ERROR ((AE_INFO,
+            "Package element count 0x%X exceeds maximum of 0x%X",
+            ElementCount, ACPI_MAX_PACKAGE_ELEMENTS));
+        Status = AE_NO_MEMORY;
+        goto ErrorExit;
+    }
+
     /* Find the parent of a possibly nested package */
 
     Parent = Op->Common.Parent;
@@ -169,11 +187,6 @@ AcpiDsBuildInternalPackageObj (
     {
         return_ACPI_STATUS (AE_OK);
     }
-
-    /* First arg is element count. Second arg begins the initializer list */
-
-    Arg = Op->Common.Value.Arg;
-    Arg = Arg->Common.Next;
 
     /*
      * Allocate the element array (array of pointers to the individual

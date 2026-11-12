@@ -120,6 +120,16 @@
 
 #define ACPI_MAX_LOOP_TIMEOUT           30
 
+/*
+ * Maximum number of elements in a package object. This is an implementation
+ * limit, not a requirement of the ACPI specification, which places no upper
+ * bound on VarNumElements. The element pointer array is allocated from the
+ * host OS; 0x10000 elements keep it at 512 KiB on 64-bit hosts. The ASLTS
+ * suite (bdemo/ACPICA/0129) declares a package of exactly 0x10000 elements,
+ * so this value must not be lowered.
+ */
+#define ACPI_MAX_PACKAGE_ELEMENTS       0x10000
+
 
 /******************************************************************************
  *
