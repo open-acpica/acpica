@@ -206,7 +206,7 @@ AcpiDsExecEndControlOp (
              * Go back and evaluate the predicate and maybe execute the loop
              * another time
              */
-            Status = AE_CTRL_PENDING;
+            Status = AE_CTRL_LOOP;
             WalkState->AmlLastWhile =
                 ControlState->Control.AmlPredicateStart;
             break;

@@ -357,7 +357,7 @@ AcpiPsNextParseState (
         Status = AE_CTRL_CONTINUE;
         break;
 
-    case AE_CTRL_PENDING:
+    case AE_CTRL_LOOP:
 
         ParserState->Aml = WalkState->AmlLastWhile;
         break;
