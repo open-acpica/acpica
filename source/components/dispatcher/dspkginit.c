@@ -27,8 +27,57 @@
 /* Local prototypes */
 
 static void
+AcpiDsDeletePackageArg (
+    ACPI_WALK_STATE         *WalkState,
+    ACPI_PARSE_OBJECT       *Arg);
+
+static void
 AcpiDsResolvePackageElement (
     ACPI_OPERAND_OBJECT     **Element);
+
+
+/*******************************************************************************
+ *
+ * FUNCTION:    AcpiDsDeletePackageArg
+ *
+ * PARAMETERS:  WalkState       - Current walk state
+ *              Arg             - Initializer list element that is not used
+ *
+ * RETURN:      None
+ *
+ * DESCRIPTION: Release the object that was created for an element of the
+ *              package initializer list and that is not going to be stored
+ *              in the package. This is either a prebuilt object attached to
+ *              the parse op, or the result of an expression that is still
+ *              on the result stack.
+ *
+ ******************************************************************************/
+
+static void
+AcpiDsDeletePackageArg (
+    ACPI_WALK_STATE         *WalkState,
+    ACPI_PARSE_OBJECT       *Arg)
+{
+    ACPI_OPERAND_OBJECT     *ResultDesc;
+
+
+    if (Arg->Common.Node)
+    {
+        AcpiUtRemoveReference (
+            ACPI_CAST_PTR (ACPI_OPERAND_OBJECT, Arg->Common.Node));
+        Arg->Common.Node = NULL;
+    }
+    else if ((Arg->Common.AmlOpcode == AML_INT_RETURN_VALUE_OP) &&
+        WalkState->Results && WalkState->ResultCount)
+    {
+        /* An expression has left its value on the result stack */
+
+        if (ACPI_SUCCESS (AcpiDsResultPop (&ResultDesc, WalkState)))
+        {
+            AcpiUtRemoveReference (ResultDesc);
+        }
+    }
+}
 
 
 /*******************************************************************************
@@ -72,6 +121,7 @@ AcpiDsBuildInternalPackageObj (
     ACPI_OPERAND_OBJECT     *ObjDesc = NULL;
     ACPI_STATUS             Status = AE_OK;
     BOOLEAN                 ModuleLevelCode = FALSE;
+    BOOLEAN                 NewObject = FALSE;
     UINT16                  ReferenceCount;
     UINT32                  Index;
     UINT32                  i;
@@ -112,12 +162,18 @@ AcpiDsBuildInternalPackageObj (
         }
 
         ObjDesc->Package.Node = Parent->Common.Node;
+        NewObject = TRUE;
     }
 
     if (ObjDesc->Package.Flags & AOPOBJ_DATA_VALID) /* Just in case */
     {
         return_ACPI_STATUS (AE_OK);
     }
+
+    /* First arg is element count. Second arg begins the initializer list */
+
+    Arg = Op->Common.Value.Arg;
+    Arg = Arg->Common.Next;
 
     /*
      * Allocate the element array (array of pointers to the individual
@@ -132,17 +188,12 @@ AcpiDsBuildInternalPackageObj (
 
         if (!ObjDesc->Package.Elements)
         {
-            AcpiUtDeleteObjectDesc (ObjDesc);
-            return_ACPI_STATUS (AE_NO_MEMORY);
+            Status = AE_NO_MEMORY;
+            goto ErrorExit;
         }
 
         ObjDesc->Package.Count = ElementCount;
     }
-
-    /* First arg is element count. Second arg begins the initializer list */
-
-    Arg = Op->Common.Value.Arg;
-    Arg = Arg->Common.Next;
 
     /*
      * If we are executing module-level code, we will defer the
@@ -190,10 +241,10 @@ AcpiDsBuildInternalPackageObj (
                 ACPI_EXCEPTION ((AE_INFO, AE_SUPPORT,
                     "Expressions within package elements are not supported"));
 
-                /* Cleanup the return object, it is not needed */
+                /* The return objects are not needed, deleted on exit */
 
-                AcpiUtRemoveReference (WalkState->Results->Results.ObjDesc[0]);
-                return_ACPI_STATUS (AE_SUPPORT);
+                Status = AE_SUPPORT;
+                goto ErrorExit;
             }
 
             if (Arg->Common.Node->Type == ACPI_TYPE_METHOD)
@@ -278,12 +329,7 @@ AcpiDsBuildInternalPackageObj (
              * We must delete any package elements that were created earlier
              * and are not going to be used because of the package truncation.
              */
-            if (Arg->Common.Node)
-            {
-                AcpiUtRemoveReference (
-                    ACPI_CAST_PTR (ACPI_OPERAND_OBJECT, Arg->Common.Node));
-                Arg->Common.Node = NULL;
-            }
+            AcpiDsDeletePackageArg (WalkState, Arg);
 
             /* Find out how many elements there really are */
 
@@ -319,6 +365,32 @@ AcpiDsBuildInternalPackageObj (
     }
 
     Op->Common.Node = ACPI_CAST_PTR (ACPI_NAMESPACE_NODE, ObjDesc);
+    return_ACPI_STATUS (Status);
+
+
+ErrorExit:
+
+    /*
+     * Delete the package elements that were created earlier and were not
+     * moved into the package, starting with the current one.
+     */
+    while (Arg)
+    {
+        AcpiDsDeletePackageArg (WalkState, Arg);
+        Arg = Arg->Common.Next;
+    }
+
+    /*
+     * Delete the package only if it was created here, along with the
+     * elements that it already holds. The object of a Named package is
+     * attached to its namespace node and must stay valid.
+     */
+    if (NewObject)
+    {
+        AcpiUtRemoveReference (ObjDesc);
+        *ObjDescPtr = NULL;
+    }
+
     return_ACPI_STATUS (Status);
 }
 

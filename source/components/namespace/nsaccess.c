@@ -371,6 +371,10 @@ AcpiNsLookup (
                     PrefixNode->Type != ACPI_TYPE_ANY)
             {
                 PrefixNode = PrefixNode->Parent;
+                if (!PrefixNode)
+                {
+                    return_ACPI_STATUS (AE_AML_INTERNAL);
+                }
             }
         }
     }
