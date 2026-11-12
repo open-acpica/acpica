@@ -47,11 +47,12 @@ ACPI_GLOBAL (ACPI_GENERIC_ADDRESS,      AcpiGbl_XPm1bEnable);
 /*
  * Handle both ACPI 1.0 and ACPI 2.0+ Integer widths. The integer width is
  * determined by the revision of the DSDT: If the DSDT revision is less than
- * 2, use only the lower 32 bits of the internal 64-bit Integer.
+ * 2, use only the lower 32 bits of the internal 64-bit Integer. The width
+ * defaults to 64 bits until the DSDT has been validated.
  */
-ACPI_GLOBAL (UINT8,                     AcpiGbl_IntegerBitWidth);
-ACPI_GLOBAL (UINT8,                     AcpiGbl_IntegerByteWidth);
-ACPI_GLOBAL (UINT8,                     AcpiGbl_IntegerNybbleWidth);
+ACPI_INIT_GLOBAL (UINT8,                AcpiGbl_IntegerBitWidth, 64);
+ACPI_INIT_GLOBAL (UINT8,                AcpiGbl_IntegerByteWidth, 8);
+ACPI_INIT_GLOBAL (UINT8,                AcpiGbl_IntegerNybbleWidth, 16);
 
 
 /*****************************************************************************
