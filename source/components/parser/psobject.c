@@ -645,6 +645,13 @@ AcpiPsCompleteOp (
         AcpiPsPopScope (&(WalkState->ParserState), Op,
             &WalkState->ArgTypes, &WalkState->ArgCount);
         ACPI_DEBUG_PRINT ((ACPI_DB_PARSE, "Popped scope, Op=%p\n", *Op));
+
+        WalkState->Op = *Op;
+        if (*Op)
+        {
+            WalkState->OpInfo = AcpiPsGetOpcodeInfo ((*Op)->Common.AmlOpcode);
+            WalkState->Opcode = (*Op)->Common.AmlOpcode;
+        }
     }
     else
     {
