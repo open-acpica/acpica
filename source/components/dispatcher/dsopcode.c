@@ -413,19 +413,26 @@ AcpiDsEvalRegionOperands (
         return_ACPI_STATUS (Status);
     }
 
+    if (WalkState->NumOperands < 2)
+    {
+        Status = AE_AML_NO_OPERAND;
+        goto Cleanup;
+    }
+
     /* Resolve the length and address operands to numbers */
 
     Status = AcpiExResolveOperands (
         Op->Common.AmlOpcode, ACPI_WALK_OPERANDS, WalkState);
     if (ACPI_FAILURE (Status))
     {
-        return_ACPI_STATUS (Status);
+        goto Cleanup;
     }
 
     ObjDesc = AcpiNsGetAttachedObject (Node);
     if (!ObjDesc)
     {
-        return_ACPI_STATUS (AE_NOT_EXIST);
+        Status = AE_NOT_EXIST;
+        goto Cleanup;
     }
 
     /*
@@ -435,7 +442,6 @@ AcpiDsEvalRegionOperands (
     OperandDesc = WalkState->Operands[WalkState->NumOperands - 1];
 
     ObjDesc->Region.Length = (UINT32) OperandDesc->Integer.Value;
-    AcpiUtRemoveReference (OperandDesc);
 
     /* A zero-length operation region is unusable. Just warn */
 
@@ -454,7 +460,6 @@ AcpiDsEvalRegionOperands (
 
     ObjDesc->Region.Address = (ACPI_PHYSICAL_ADDRESS)
         OperandDesc->Integer.Value;
-    AcpiUtRemoveReference (OperandDesc);
 
     ACPI_DEBUG_PRINT ((ACPI_DB_EXEC, "RgnObj %p Addr %8.8X%8.8X Len %X\n",
         ObjDesc, ACPI_FORMAT_UINT64 (ObjDesc->Region.Address),
@@ -466,6 +471,12 @@ AcpiDsEvalRegionOperands (
     /* Now the address and length are valid for this opregion */
 
     ObjDesc->Region.Flags |= AOPOBJ_DATA_VALID;
+
+Cleanup:
+
+    /* Delete the address and length operands, also on the error paths */
+
+    AcpiDsClearOperands (WalkState);
     return_ACPI_STATUS (Status);
 }
 
@@ -524,6 +535,14 @@ AcpiDsEvalTableRegionOperands (
 
     Operand = &WalkState->Operands[0];
 
+    /* All three strings are required */
+
+    if (WalkState->NumOperands < 3)
+    {
+        Status = AE_AML_NO_OPERAND;
+        goto Cleanup;
+    }
+
     /*
      * Resolve the Signature string, OemId string,
      * and OemTableId string operands
@@ -580,10 +599,10 @@ AcpiDsEvalTableRegionOperands (
     ObjDesc->Region.Flags |= AOPOBJ_DATA_VALID;
 
 Cleanup:
-    AcpiUtRemoveReference (Operand[0]);
-    AcpiUtRemoveReference (Operand[1]);
-    AcpiUtRemoveReference (Operand[2]);
 
+    /* Delete only the operands that were actually created */
+
+    AcpiDsClearOperands (WalkState);
     return_ACPI_STATUS (Status);
 }
 

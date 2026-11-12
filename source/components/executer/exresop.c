@@ -715,6 +715,17 @@ NextOperand:
          */
         if (GET_CURRENT_ARG_TYPE (ArgTypes))
         {
+            /* The opcode needs more operands than are on the stack */
+
+            if (StackPtr == &WalkState->Operands[0])
+            {
+                ACPI_ERROR ((AE_INFO,
+                    "Missing operand(s) for [%s]",
+                    AcpiPsGetOpcodeName (Opcode)));
+
+                return_ACPI_STATUS (AE_AML_NO_OPERAND);
+            }
+
             StackPtr--;
         }
     }

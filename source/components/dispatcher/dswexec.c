@@ -434,6 +434,15 @@ AcpiDsExecEndOp (
          * being the ObjectType and SizeOf operators as well as opcodes that
          * take no arguments.
          */
+        if ((WalkState->OpInfo->Flags & AML_HAS_ARGS) &&
+            !WalkState->NumOperands)
+        {
+            /* This includes the opcodes that do not resolve operands */
+
+            Status = AE_AML_NO_OPERAND;
+            goto Cleanup;
+        }
+
         if (!(WalkState->OpInfo->Flags & AML_NO_OPERAND_RESOLVE) &&
             (WalkState->OpInfo->Flags & AML_HAS_ARGS))
         {
