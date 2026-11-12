@@ -83,7 +83,9 @@ AcpiPsPeekOpcode (
 
 
     Aml = ParserState->Aml;
-    if (Aml >= ParserState->AmlEnd)
+    if (!Aml ||
+        (Aml < ParserState->AmlStart) ||
+        (Aml >= ParserState->AmlEnd))
     {
         return (0xFFFF);
     }
@@ -328,10 +330,28 @@ AcpiPsNextParseState (
     ACPI_PARSE_STATE        *ParserState = &WalkState->ParserState;
     ACPI_STATUS             Status = AE_CTRL_PENDING;
     UINT8                   *Aml;
+    UINT8                   *LoopAml = NULL;
 
 
     ACPI_FUNCTION_TRACE_PTR (PsNextParseState, Op);
 
+
+    if ((CallbackStatus == AE_CTRL_BREAK) ||
+        (CallbackStatus == AE_CTRL_CONTINUE) ||
+        (CallbackStatus == AE_CTRL_PENDING))
+    {
+        /*
+         * The rewind target is set by the dispatcher for this request only.
+         * Consume it here, so that it cannot be reused after the While that
+         * it belongs to has completed.
+         */
+        LoopAml = WalkState->AmlLastWhile;
+        WalkState->AmlLastWhile = NULL;
+        if (!LoopAml)
+        {
+            return_ACPI_STATUS (AE_AML_NO_WHILE);
+        }
+    }
 
     switch (CallbackStatus)
     {
@@ -346,20 +366,20 @@ AcpiPsNextParseState (
 
     case AE_CTRL_BREAK:
 
-        ParserState->Aml = WalkState->AmlLastWhile;
+        ParserState->Aml = LoopAml;
         WalkState->ControlState->Common.Value = FALSE;
         Status = AE_CTRL_BREAK;
         break;
 
     case AE_CTRL_CONTINUE:
 
-        ParserState->Aml = WalkState->AmlLastWhile;
+        ParserState->Aml = LoopAml;
         Status = AE_CTRL_CONTINUE;
         break;
 
     case AE_CTRL_PENDING:
 
-        ParserState->Aml = WalkState->AmlLastWhile;
+        ParserState->Aml = LoopAml;
         break;
 
 #if 0
