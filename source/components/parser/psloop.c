@@ -410,6 +410,9 @@ AcpiPsParseLoop (
         {
             /* Get arguments */
 
+            WalkState->Op = Op;
+            WalkState->OpInfo = AcpiPsGetOpcodeInfo (Op->Common.AmlOpcode);
+            WalkState->Opcode = Op->Common.AmlOpcode;
             Status = AcpiPsGetArguments (WalkState, AmlOpStart, Op);
             if (ACPI_FAILURE (Status))
             {
