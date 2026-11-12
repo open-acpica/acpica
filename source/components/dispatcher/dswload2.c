@@ -762,6 +762,24 @@ AcpiDsLoad2EndOp (
 
 Cleanup:
 
+    /*
+     * An Alias node gets the alias type when it is entered into the
+     * namespace, before its target is known. If the alias was not completed,
+     * there is no target node for the users of the alias to dereference.
+     * Make the node an untyped (uninitialized) name instead.
+     *
+     * Only a node that still has the alias type is reset. An alias name with
+     * no name segments (null or prefix-only) is not entered into the
+     * namespace, it resolves to an existing node (the root or a scope node)
+     * whose type must be left alone.
+     */
+    if (ACPI_FAILURE (Status) &&
+        (Op->Common.AmlOpcode == AML_ALIAS_OP) &&
+        Node && (Node->Type == ACPI_TYPE_LOCAL_ALIAS) && !Node->Object)
+    {
+        Node->Type = ACPI_TYPE_ANY;
+    }
+
     /* Remove the Node pushed at the very beginning */
 
     WalkState->Operands[0] = NULL;
