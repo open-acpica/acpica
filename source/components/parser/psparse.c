@@ -373,17 +373,20 @@ AcpiPsNextParseState (
     case AE_CTRL_TRUE:
         /*
          * Predicate of an IF was true, and we are at the matching ELSE.
-         * Just close out this package
+         * Just close out this package.
+         *
+         * The intermediate 'Aml' variable is there to avoid leaving
+         * ParserState->Aml as NULL in case of an error in the
+         * ACPI_PARSE_MODULE_LEVEL context.
          */
-        Aml = ParserState->Aml;
 
-        ParserState->Aml = AcpiPsGetNextPackageEnd (ParserState);
-        if ((ParserState->Aml > ParserState->AmlEnd) ||
-            (ParserState->Aml < Aml))
+        Aml = AcpiPsGetNextPackageEnd (ParserState);
+        if (!Aml)
         {
             Status = AE_AML_PACKAGE_LIMIT;
             break;
         }
+        ParserState->Aml = Aml;
         Status = AE_CTRL_PENDING;
         break;
 
