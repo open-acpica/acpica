@@ -4082,6 +4082,22 @@ typedef struct acpi_rqsc_memory_data {
     UINT64                  BandwidthPerBlock;  /* In bytes per second, 0 if not provided */
 } ACPI_RQSC_MEMORY_DATA;
 
+/*
+ * RQSC type values 0x80 to 0xFF are designated for vendor specific use.
+ * Each array below ends with the names for a reserved and for a vendor
+ * specific type. The defines give the index of these two names.
+ */
+#define ACPI_RQSC_TYPE_VENDOR           0x80
+
+#define ACPI_RQSC_CONTROLLER_RESERVED   2
+#define ACPI_RQSC_CONTROLLER_VENDOR     3
+
+#define ACPI_RQSC_RESOURCE_RESERVED     2
+#define ACPI_RQSC_RESOURCE_VENDOR       3
+
+#define ACPI_RQSC_ID_RESERVED           5
+#define ACPI_RQSC_ID_VENDOR             6
+
 
 /*******************************************************************************
  *
