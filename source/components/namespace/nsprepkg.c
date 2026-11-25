@@ -418,6 +418,14 @@ AcpiNsCheckPackageList (
      */
     for (i = 0; i < Count; i++)
     {
+
+        if ((*Elements)->Common.Type != ACPI_TYPE_PACKAGE)
+        {
+            ACPI_WARN_PREDEFINED ((AE_INFO, Info->FullPathname, Info->NodeFlags,
+                "Return SubPackage[%u] is not a Package", i));
+            return (AE_AML_OPERAND_TYPE);
+        }
+
         SubPackage = *Elements;
         SubElements = SubPackage->Package.Elements;
         Info->ParentPackage = SubPackage;
