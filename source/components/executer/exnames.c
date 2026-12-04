@@ -256,7 +256,6 @@ AcpiExGetNameString (
     char                    *NameString = NULL;
     UINT32                  NumSegments;
     UINT32                  PrefixCount = 0;
-    BOOLEAN                 HasPrefix = FALSE;
 
 
     ACPI_FUNCTION_TRACE_PTR (ExGetNameString, AmlAddress);
@@ -297,7 +296,6 @@ AcpiExGetNameString (
              */
             AmlAddress++;
             PrefixCount = ACPI_UINT32_MAX;
-            HasPrefix = TRUE;
             break;
 
         case AML_PARENT_PREFIX:
@@ -314,7 +312,6 @@ AcpiExGetNameString (
 
             } while (*AmlAddress == AML_PARENT_PREFIX);
 
-            HasPrefix = TRUE;
             break;
 
         default:
@@ -341,10 +338,6 @@ AcpiExGetNameString (
                 break;
             }
 
-            /* Indicate that we processed a prefix */
-
-            HasPrefix = TRUE;
-
             Status = AcpiExNameSegment (&AmlAddress, NameString);
             if (ACPI_SUCCESS (Status))
             {
@@ -370,10 +363,7 @@ AcpiExGetNameString (
                 break;
             }
 
-            /* Indicate that we processed a prefix */
-
             AmlAddress++;
-            HasPrefix = TRUE;
 
             while (NumSegments &&
                     (Status = AcpiExNameSegment (&AmlAddress, NameString)) ==
@@ -422,10 +412,14 @@ AcpiExGetNameString (
         }
     }
 
-    if (AE_CTRL_PENDING == Status && HasPrefix)
+    if (AE_CTRL_PENDING == Status)
     {
-        /* Ran out of segments after processing a prefix */
-
+        /*
+         * Ran out of segments after processing a prefix, or there is no
+         * name at all. AE_CTRL_PENDING is only used between this function
+         * and AcpiExNameSegment. It must not be returned to the caller,
+         * since the parser would take it for a While loop iteration.
+         */
         ACPI_ERROR ((AE_INFO,
             "Malformed Name at %p", NameString));
         Status = AE_AML_BAD_NAME;
