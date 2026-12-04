@@ -72,13 +72,6 @@ AcpiTbInstallTableWithOverride (
     /* This synchronizes AcpiGbl_DsdtIndex */
 
     *TableIndex = i;
-
-    /* Set the global integer width (based upon revision of the DSDT) */
-
-    if (i == AcpiGbl_DsdtIndex)
-    {
-        AcpiUtSetIntegerWidth (NewTableDesc->Pointer->Revision);
-    }
 }
 
 
