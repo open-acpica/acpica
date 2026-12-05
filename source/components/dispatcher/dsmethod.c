@@ -508,6 +508,7 @@ AcpiDsCallControlMethod (
     ACPI_WALK_STATE         *NextWalkState = NULL;
     ACPI_OPERAND_OBJECT     *ObjDesc;
     ACPI_EVALUATE_INFO      *Info;
+    UINT8                   OriginalSyncLevel;
 
     ACPI_FUNCTION_TRACE_PTR (DsCallControlMethod, ThisWalkState);
 
@@ -546,6 +547,7 @@ AcpiDsCallControlMethod (
         return_ACPI_STATUS (AE_AML_TOO_MANY_ARGUMENTS);
     }
 
+    OriginalSyncLevel = Thread->CurrentSyncLevel;
 
     /* Init for new method, possibly wait on method mutex */
 
@@ -644,6 +646,10 @@ Cleanup:
     /* On error, we must terminate the method properly */
 
     AcpiDsTerminateControlMethod (ObjDesc, NextWalkState);
+    if (!NextWalkState)
+    {
+        Thread->CurrentSyncLevel = OriginalSyncLevel;
+    }
     AcpiDsDeleteWalkState (NextWalkState);
 
     return_ACPI_STATUS (Status);
@@ -854,25 +860,28 @@ AcpiDsTerminateControlMethod (
                     ~ACPI_METHOD_MODIFIED_NAMESPACE;
             }
         }
+    }
 
-        /*
-         * If method is serialized, release the mutex and restore the
-         * current sync level for this thread
-         */
-        if (MethodDesc->Method.Mutex)
+    /*
+     * If method is serialized, release the mutex and restore the
+     * current sync level for this thread
+     */
+    if (MethodDesc->Method.Mutex)
+    {
+        /* Acquisition Depth handles recursive calls */
+
+        MethodDesc->Method.Mutex->Mutex.AcquisitionDepth--;
+        if (!MethodDesc->Method.Mutex->Mutex.AcquisitionDepth)
         {
-            /* Acquisition Depth handles recursive calls */
-
-            MethodDesc->Method.Mutex->Mutex.AcquisitionDepth--;
-            if (!MethodDesc->Method.Mutex->Mutex.AcquisitionDepth)
+            if (WalkState && WalkState->Thread)
             {
                 WalkState->Thread->CurrentSyncLevel =
                     MethodDesc->Method.Mutex->Mutex.OriginalSyncLevel;
-
-                AcpiOsReleaseMutex (
-                    MethodDesc->Method.Mutex->Mutex.OsMutex);
-                MethodDesc->Method.Mutex->Mutex.ThreadId = 0;
             }
+
+            AcpiOsReleaseMutex (
+                MethodDesc->Method.Mutex->Mutex.OsMutex);
+            MethodDesc->Method.Mutex->Mutex.ThreadId = 0;
         }
     }
 
