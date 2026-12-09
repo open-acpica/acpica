@@ -543,6 +543,11 @@ AcpiExDataTableSpaceHandler (
 
 
     Mapping = (ACPI_DATA_TABLE_MAPPING *) RegionContext;
+    if (!Mapping || !Mapping->Pointer)
+    {
+        return_ACPI_STATUS (AE_NOT_EXIST);
+    }
+
     Pointer = ACPI_CAST_PTR (char, Mapping->Pointer) +
         (Address - ACPI_PTR_TO_PHYSADDR (Mapping->Pointer));
 
