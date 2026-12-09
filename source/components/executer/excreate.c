@@ -189,6 +189,14 @@ AcpiExCreateAlias (
 
     AliasNode =  (ACPI_NAMESPACE_NODE *) WalkState->Operands[0];
     TargetNode = (ACPI_NAMESPACE_NODE *) WalkState->Operands[1];
+    if (!TargetNode)
+    {
+        return_ACPI_STATUS (AE_NULL_OBJECT);
+    }
+    if (ACPI_GET_DESCRIPTOR_TYPE (TargetNode) != ACPI_DESC_TYPE_NAMED)
+    {
+        return_ACPI_STATUS (AE_AML_OPERAND_TYPE);
+    }
 
     if ((TargetNode->Type == ACPI_TYPE_LOCAL_ALIAS)  ||
         (TargetNode->Type == ACPI_TYPE_LOCAL_METHOD_ALIAS))
@@ -207,6 +215,10 @@ AcpiExCreateAlias (
     if (!TargetNode)
     {
         return_ACPI_STATUS (AE_NULL_OBJECT);
+    }
+    if (ACPI_GET_DESCRIPTOR_TYPE (TargetNode) != ACPI_DESC_TYPE_NAMED)
+    {
+        return_ACPI_STATUS (AE_AML_OPERAND_TYPE);
     }
 
     /* Construct the alias object (a namespace node) */

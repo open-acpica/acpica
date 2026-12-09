@@ -485,6 +485,7 @@ AcpiDsResolvePackageElement (
         ACPI_ERROR ((AE_INFO,
             "Could not resolve named package element [%4.4s] in [%4.4s]",
             ResolvedNode->Name.Ascii, ScopeInfo.Scope.Node->Name.Ascii));
+        AcpiUtRemoveReference (*ElementPtr);
         *ElementPtr = NULL;
         return_VOID;
     }

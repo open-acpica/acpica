@@ -299,6 +299,7 @@ Cleanup:
 
     /* Now we can actually delete the subtree rooted at Op */
 
+    WalkState->Op = NULL;
     AcpiPsDeleteParseTree (Op);
     return_ACPI_STATUS (Status);
 }
