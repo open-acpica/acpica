@@ -465,6 +465,11 @@ AcpiExPrepFieldValue (
     case ACPI_TYPE_LOCAL_REGION_FIELD:
 
         ObjDesc->Field.RegionObj = AcpiNsGetAttachedObject (Info->RegionNode);
+        if (!ObjDesc->Field.RegionObj)
+        {
+            AcpiUtDeleteObjectDesc (ObjDesc);
+            return_ACPI_STATUS (AE_AML_NO_OPERAND);
+        }
 
         /* Fields specific to GenericSerialBus fields */
 
