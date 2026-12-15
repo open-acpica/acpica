@@ -191,6 +191,7 @@ AcpiEvaluateObject (
     ACPI_BUFFER             *ReturnBuffer)
 {
     ACPI_STATUS             Status;
+    BOOLEAN                 FreeBufferOnError = FALSE;
     ACPI_EVALUATE_INFO      *Info;
     ACPI_SIZE               BufferSpaceNeeded;
     UINT32                  i;
@@ -437,6 +438,11 @@ AcpiEvaluateObject (
         &BufferSpaceNeeded);
     if (ACPI_SUCCESS (Status))
     {
+        if (ReturnBuffer->Length == ACPI_ALLOCATE_BUFFER)
+        {
+            FreeBufferOnError = TRUE;
+        }
+
         /* Validate/Allocate/Clear caller buffer */
 
         Status = AcpiUtInitializeBuffer (ReturnBuffer,
@@ -458,6 +464,15 @@ AcpiEvaluateObject (
 
             Status = AcpiUtCopyIobjectToEobject (
                 Info->ReturnObject, ReturnBuffer);
+            if (ACPI_FAILURE (Status) && FreeBufferOnError)
+            {
+                /*
+                 * Free a buffer created via ACPI_ALLOCATE_BUFFER.
+                 */
+                AcpiOsFree (ReturnBuffer->Pointer);
+                ReturnBuffer->Pointer = NULL;
+                ReturnBuffer->Length = 0;
+            }
         }
     }
 
