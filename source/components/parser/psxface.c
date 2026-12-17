@@ -146,7 +146,7 @@ AcpiPsExecuteMethod (
     if (!Op)
     {
         Status = AE_NO_MEMORY;
-        goto Cleanup;
+        goto Terminate;
     }
 
     /* Create and initialize a new walk state */
@@ -157,7 +157,7 @@ AcpiPsExecuteMethod (
     if (!WalkState)
     {
         Status = AE_NO_MEMORY;
-        goto Cleanup;
+        goto Terminate;
     }
 
     Status = AcpiDsInitAmlWalk (WalkState, Op, Info->Node,
@@ -166,7 +166,7 @@ AcpiPsExecuteMethod (
     if (ACPI_FAILURE (Status))
     {
         AcpiDsDeleteWalkState (WalkState);
-        goto Cleanup;
+        goto Terminate;
     }
 
     WalkState->MethodPathname = Info->FullPathname;
@@ -205,7 +205,7 @@ AcpiPsExecuteMethod (
         {
             Status = AE_NO_MEMORY;
             AcpiDsDeleteWalkState (WalkState);
-            goto Cleanup;
+            goto Terminate;
         }
     }
 
@@ -214,6 +214,11 @@ AcpiPsExecuteMethod (
     Status = AcpiPsParseAml (WalkState);
 
     /* WalkState was deleted by ParseAml */
+
+    goto Cleanup;
+
+Terminate:
+    AcpiDsTerminateControlMethod (Info->ObjDesc, NULL);
 
 Cleanup:
     AcpiPsDeleteParseTree (Op);
