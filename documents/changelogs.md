@@ -1,4 +1,82 @@
 # Version changelog
+## 2026 12 17
+### Main changes summary
+- General changes:
+    - Set up automatic ASLTS validation
+    - Many bug fixes - see the shortlog for the full list
+- New featues:
+    - New table support : RQSC
+    - Table support updates : MPAM (to ACPI 3.1)
+
+### Full shortlog since 20260930
+```
+Andre Przywara (1):
+      actbl2: MPAM: adapt to MPAM ACPI spec v3.1
+
+Drew Fustini (Tenstorrent) (2):
+      actbl2: Add definitions for RQSC
+      iASL: Add compile and disassembler support for RQSC
+
+Iurii Trukhin (1):
+      parser: Fix parse tree memory leak on AML execution error unwind
+
+Leonard Lausen (1):
+      Executer: Resolve package index references used as integer operands
+
+Maciej Wieczor-Retman (25):
+      events: Add missing event mutex to AcpiEvClearGpeDispatchByOwner()
+      events: Remove redundant code
+      events: Fix AcpiEvClearGpeDispatchByOwner handler type processing
+      events: Fix GPE cleanup return after changing program state
+      events: Handle GPEs' Notify dispatch type
+      tables: events: Revert 3212963b406e
+      tables: Fix wrong table unload and notify call order
+      tables: Fix global table read missing mutex
+      executer: Fix copying PCC source buffer data
+      dispatcher: Fix zero size non-NULL PCC buffer pointer
+      utilities: Clear NextObject so the outer loop doesn't read it
+      namespace: Fix memory leak around compiler alias flag
+      acpica: Fix typo in the IOVT_IOMMU table definitions
+      tables: Fix FADT comment inaccuracy
+      resources: Add missing i2c LVR dump info entry
+      parser: Guard package length decoding against Aml bigger than AmlEnd
+      parser: Fix and refactor AcpiPsGetNextPackageEnd
+      parser: Add missing checks to AcpiPsGetNextField
+      events: Revert f6fc648 since local address handler type is the only one added
+      namespace: Revert b35adf4 since it doesn't fix anything
+      parser: Fix AcpiPsGetNextSimpleArg
+      utilities: Revert useless resource descriptor check
+      utilities: Validate Aml length in AcpiUtValidateResource
+      namespace: Reject non-package type objects when parsing subpackages
+      executer: Zero the validation OEM char tables on declaration
+
+Pawel Chmielewski (17):
+      ci: add test build workflow for the pending branch
+      tables: Fix table buffer leak when Load fails verification
+      ASLTS: bdemo 113: Stop expecting an exception the spec forbids
+      ASLTS: bdemo 76: Stop expecting an exception that no longer occurs
+      ASLTS: bdemo 127: Stop expecting an exception that no longer occurs
+      ASLTS: Enable the bdemo 132 check for automatic dereference of ArgX
+      ci: add an aslts based workflow check for the testing branch
+      dispatcher: Copy the integer operand before removing its reference
+      tables: Validate the DSDT index in AcpiTbLoadNamespace
+      parser: Reject a negative method body length
+      tables: Initialize the integer width before executing table AML
+      parser: Harden the AmlLastWhile assignment
+      namespace: Check for a parent NULL pointer in namespace lookup
+      executer: Check function return for a NULL value
+      dispatcher: Avoid NULL pointer dereference on empty result stack
+      dispatcher: Check the operand count before resolving operands
+      parser: Keep WalkState->Op updated after subtree deletion
+
+Rafael J. Wysocki (1):
+      namespace: Make AcpiEvaluateObject() free buffer on copy failure
+
+Vidya Sagar (2):
+      IORT: Add Root Complex PASID Flags field
+      IORT: Add disassembler and compiler support for Root Complex Flags
+```
+
 ## 2026 09 30
 ### Main changes summary
 - General changes:
