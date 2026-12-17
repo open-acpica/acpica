@@ -159,6 +159,11 @@ AcpiExSystemMemorySpaceHandler (
         MapLength = (ACPI_SIZE)
             ((MemInfo->Address + MemInfo->Length) - Address);
 
+        if (MapLength < Length)
+        {
+            MapLength = Length;
+        }
+
         if (MapLength > ACPI_DEFAULT_PAGE_SIZE)
         {
             MapLength = ACPI_DEFAULT_PAGE_SIZE;
